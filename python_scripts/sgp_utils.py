@@ -201,9 +201,9 @@ def sgp_multistart_search(
 
     The fixed grid is split into `J` consecutive bins.  Each bin is scanned from its
     rightmost θ leftward and halts at the first θ whose bound misses `r_star`, so bin
-    j contributes the leftmost θ of its accepted suffix -- or nothing at all if its
-    own rightmost θ already fails.  Bounds are computed at δ/J instead of δ/K, hence
-    tighter than in Algorithm 1.
+    j contributes its whole accepted suffix -- or nothing at all if its own rightmost
+    θ already fails.  Bounds are computed at δ/J instead of δ/K, hence tighter than
+    in Algorithm 1.
 
     Args:
         delta (float): proba control.
@@ -217,8 +217,8 @@ def sgp_multistart_search(
 
     Returns:
         list[dict]: Θ as {'theta_star','bound','bin','delta','coverage','emp_metric'}
-            records, one per contributing bin, in increasing θ order; the first one is
-            the coverage-maximizing threshold.  Empty if no bin contributes -- which,
+            records, every accepted θ, in increasing θ order; the first one is the
+            coverage-maximizing threshold.  Empty if no bin contributes -- which,
             per Corollary 2, can happen even though some θ in the grid does satisfy
             `r_star` (namely when the whole accepted interval sits strictly inside one
             bin, missing its right endpoint).
@@ -245,15 +245,12 @@ def sgp_multistart_search(
 
     Theta = []
     for j in range(1 + max(rec["bin"] for rec in path)):
-        last = None
         for rec in reversed([rec for rec in path if rec["bin"] == j]):  # leftward
             if rec["vacuous"] or not satisfied(rec["bound"], r_star, metric):
                 break  # halt at first failure: this bin is over
-            last = rec
-        if last is not None:
-            Theta.append(last)
+            Theta.append(rec)
 
-    return Theta
+    return sorted(Theta, key=lambda rec: rec["theta_star"])
 
 
 def sgp_at_targets(
@@ -736,6 +733,26 @@ def eq11_bound(selected_samples, metric, delta=DELTA, detailed=False):
     return a - b if metric == "PPV" else a + b
 
 
+def scott_bound(selected_samples, delta=DELTA):
+    """PPV lower bound from Theorem 1 of Scott et al. (2009), for a single classifier."""
+    positives = selected_samples.loc[selected_samples.y_pred == 1]
+    k = positives.shape[0]
+    if k == 0:
+        return np.nan
+    return positives.y_true.mean() - np.sqrt(np.log(2 / delta) / (2 * k))
+
+
+def vemuri_srebro_bound(selected_samples, n, delta=DELTA):
+    """PPV lower bound from Theorem 2 of Vemuri and Srebro (2020), at the rate k/n of positive predictions."""
+    positives = selected_samples.loc[selected_samples.y_pred == 1]
+    k = positives.shape[0]
+    if k == 0:
+        return np.nan
+    deviation = np.sqrt(n * np.log(4 * n / delta) / 2) / k
+    bias = n / (2 * k) * np.sqrt(np.pi / (2 * (n - 1)))
+    return positives.y_true.mean() - deviation - bias
+
+
 def run_one_seed_all_targets(
     sgp_df,
     s,
@@ -808,6 +825,19 @@ def run_one_seed_all_targets(
             failed[i] = bool(t < lower)
 
     return valid, failed
+
+
+def run_one_seed_known_population(s, metric, metric_targets, delta, n=10_000):
+    """Algorithm 2 on one simulated S_n, failed if a returned θ misses r* in population."""
+    Sn = simulate_known_population(n, seed=s).sort_values("kappa").reset_index(drop=True)
+    path = sgp_multistart_search(delta, None, Sn, metric)
+
+    failed = np.zeros(len(metric_targets), dtype=np.int64)
+    for i, r_star in enumerate(metric_targets):
+        Theta = sgp_multistart_search(delta, r_star, Sn, metric, path=path)
+        true_values = [known_population_metric(rec["theta_star"], metric) for rec in Theta]
+        failed[i] = any(not satisfied(v, r_star, metric) for v in true_values)
+    return failed
 
 
 def bound_path(Sn, metric, delta=DELTA, theta_min=0, theta_max=1, k=K, J=J):

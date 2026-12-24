@@ -20,6 +20,8 @@ from tqdm import tqdm
 import pickle
 import torch.optim.lr_scheduler as lr_scheduler
 from scipy.special import gammaln
+from scipy.integrate import quad
+from functools import lru_cache
 from collections import defaultdict
 from pathlib import Path
 from collections import Counter
@@ -164,3 +166,35 @@ def simulate_sgp_dataset(n, high_conf_propor=0.7, ranking=1.0, err_rate=0.19, se
     return pd.DataFrame(
         {"y_true": y_true, "y_pred": np.where(err, 1 - y_true, y_true), "kappa": kappa}
     )
+
+
+def simulate_known_population(n, seed=0):
+    """Beta mixture of Supp. C.2 with Y ~ Bern(0.2), where f errs with probability 1 - kappa, independently of Y."""
+    rng = np.random.default_rng(seed)
+    kappa = np.where(
+        rng.random(n) < 0.7,
+        beta.rvs(9, 1, size=n, random_state=rng),
+        beta.rvs(3, 2, size=n, random_state=rng),
+    )
+    y_true = (rng.random(n) < 0.2).astype(int)
+    err = rng.random(n) < 1 - kappa
+    return pd.DataFrame(
+        {"y_true": y_true, "y_pred": np.where(err, 1 - y_true, y_true), "kappa": kappa}
+    )
+
+
+@lru_cache(maxsize=None)
+def known_population_metric(theta, metric):
+    """Population selective metric at threshold theta, for the model of simulate_known_population."""
+    density = lambda k: 0.7 * beta.pdf(k, 9, 1) + 0.3 * beta.pdf(k, 3, 2)
+    coverage = quad(density, theta, 1)[0]
+    m = quad(lambda k: k * density(k), theta, 1)[0] / coverage  # E[kappa | kappa >= theta]
+    true_values = {
+        "standard": 1 - m,
+        "FP": 0.8 * (1 - m),
+        "FN": 0.2 * (1 - m),
+        "FPR": 1 - m,
+        "FNR": 1 - m,
+        "PPV": 0.2 * m / (0.2 * m + 0.8 * (1 - m)),
+    }
+    return true_values[metric]

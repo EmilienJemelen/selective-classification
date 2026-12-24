@@ -511,15 +511,6 @@ def lines():
         },
         {
             "kappa": "SR",
-            "name": "Guaranteed",
-            "colname": "metric_bound",
-            "x_axis": "theta_star",
-            "x_axis_name": r"$\theta$",
-            "colour": "#1d3ae2",
-            "style": "--",
-        },
-        {
-            "kappa": "SR",
             "name": "On fitting set",
             "colname": "train_metric",
             "x_axis": "theta_star",
@@ -547,15 +538,6 @@ def lines():
             "x_axis_name": "Coverage",
             "colour": "#d51414",
             "style": "-",
-        },
-        {
-            "kappa": "SR",
-            "name": "Guaranteed",
-            "colname": "metric_bound",
-            "x_axis": "test_coverage",
-            "x_axis_name": "Coverage",
-            "colour": "#1d3ae2",
-            "style": "--",
         },
         {
             "kappa": "SR",
@@ -589,15 +571,6 @@ def lines():
         },
         {
             "kappa": "MCD",
-            "name": "Guaranteed",
-            "colname": "metric_bound",
-            "x_axis": "theta_star",
-            "x_axis_name": r"$\theta$",
-            "colour": "#1d3ae2",
-            "style": "--",
-        },
-        {
-            "kappa": "MCD",
             "name": "On fitting set",
             "colname": "train_metric",
             "x_axis": "theta_star",
@@ -625,15 +598,6 @@ def lines():
             "x_axis_name": "Coverage",
             "colour": "#d51414",
             "style": "-",
-        },
-        {
-            "kappa": "MCD",
-            "name": "Guaranteed",
-            "colname": "metric_bound",
-            "x_axis": "test_coverage",
-            "x_axis_name": "Coverage",
-            "colour": "#1d3ae2",
-            "style": "--",
         },
         {
             "kappa": "MCD",
