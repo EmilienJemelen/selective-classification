@@ -32,10 +32,6 @@ with two boolean arrays over the calibration set:
     in_stratum[i]    = (Y_i == 0) and (kappa_i >= theta)   # for FPR
     counted_error[i] = (f(X_i) == 1)                        # false positive
 (for FNR: Y_i == 1 and f(X_i) == 0; for 1 - PPV: f(X_i) == 1 and Y_i == 0).
-
-NOTE: quick reference implementations. Before publishing numbers, re-run
-LIN-HB with the official LTT code and LIN-WSR with a reference implementation
-of betting confidence bounds (e.g. the `confseq` package).
 """
 
 import argparse
@@ -78,9 +74,9 @@ def rejects_eb(x, alpha, delta):
 
 def pvalue_wsr(x, alpha, delta, rng=None):
     """
-    Betting test of H0: E[x] >= alpha for x in [0, 1].
+     test of H0: E[x] >= alpha for x in [0, 1].
     Capital K_t = prod_i (1 + lam_i (alpha - x_i)) is a nonnegative supermartingale
-    under H0 if lam_i is predictable and lam_i in [0, 1/(1-alpha)); Ville's inequality
+    under H0 if lam_i is predictable and lam_i in [0, 1/(1-alpha)). Ville's inequality
     gives the valid p-value 1 / max_t K_t. Bets: WSR-style plug-in, capped at 0.5/(1-alpha).
     The data are shuffled first (order does not matter for i.i.d. data).
     """
@@ -127,7 +123,8 @@ def certified_levels(in_stratum, counted_error, delta, seed=0):
         "lin_hb": _smallest_certified(lambda al: pvalue_hb(lin_loss(al), al) <= delta),
         "lin_eb": _smallest_certified(lambda al: rejects_eb(lin_loss(al), al, delta)),
         "lin_wsr": _smallest_certified(
-            lambda al: pvalue_wsr(lin_loss(al), al, delta, rng) <= delta),
+            lambda al: pvalue_wsr(lin_loss(al), al, delta, rng) <= delta
+        ),
     }
 
 
@@ -160,12 +157,16 @@ def main():
         (5000, 0.9, 0.15),
     ]
     print(f"delta={args.delta}, coverage={args.coverage}, reps={args.reps}")
-    print(f"{'n':>6} {'p_neg':>6} {'FPR':>5} | {'strat':>7} {'lin-HB':>7} {'lin-EB':>7} {'lin-WSR':>7}")
+    print(
+        f"{'n':>6} {'p_neg':>6} {'FPR':>5} | {'strat':>7} {'lin-HB':>7} {'lin-EB':>7} {'lin-WSR':>7}"
+    )
     for n, p_neg, fpr in settings:
         r = simulate(n, p_neg, args.coverage, fpr, args.delta, args.reps)
-        print(f"{n:>6} {p_neg:>6} {fpr:>5} | "
-              f"{100*r['stratified']:6.1f}% {100*r['lin_hb']:6.1f}% "
-              f"{100*r['lin_eb']:6.1f}% {100*r['lin_wsr']:6.1f}%")
+        print(
+            f"{n:>6} {p_neg:>6} {fpr:>5} | "
+            f"{100*r['stratified']:6.1f}% {100*r['lin_hb']:6.1f}% "
+            f"{100*r['lin_eb']:6.1f}% {100*r['lin_wsr']:6.1f}%"
+        )
 
 
 if __name__ == "__main__":
