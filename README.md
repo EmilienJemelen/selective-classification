@@ -15,7 +15,11 @@ To reproduce the main results, simply run the notebooks in the _/experiments/_ f
 * Supplementary analyses are provided in the _/other_ntbks/_ folder:
     - parameters impact on bound tightness (_params_impact_) 
     - runtime scaling with dataset size (_runtime_study_) 
-    - comparison of our bounds to existing bounds from the literature (_comparison_) 
+    - comparison of our bounds to existing bounds from the literature (_eq11_bounds_) 
+    - failure rate on held-out data (_failure_rate_control_)
+    - failure rate on a population with known metrics (_known_population_)
+    - completeness of Algorithm 2 under ranking violations (_completeness_)
+    - FDR control with the conformal p-values of Jin & Candès (2023) (_conformal_p_values_)
 * Trained models weights are in _/models_weights/_.
 
 ## Repository structure
@@ -31,10 +35,9 @@ repo/
 │   │   └── sgp_set_densenet_SR # dataset with confidence, from run_DenseNet notebook
 │   ├── CIFAR/           # CIFAR-10 binary classification (airplane detection)
 │   │   ├── train_cnn.ipynb
-│   │   ├── train_resnet.ipynb
-│   │   ├── individual_control_{cnn,resnet}.ipynb
-│   │   ├── joint_control_{cnn,resnet}.ipynb
-│   │   └── sgp_set_{{cnn,cnn_MCD},resnet} # dataset with confidence, from train_{cnn, resnet} notebook
+│   │   ├── individual_control.ipynb
+│   │   ├── joint_control.ipynb
+│   │   └── sgp_set_{cnn,cnn_MCD} # dataset with confidence, from train_cnn notebook
 │   ├── DIABETES/         # UCI Diabetes 130-US hospitals (30-day readmission prediction)
 │   │   ├── train_trees.ipynb
 │   │   ├── individual_control.ipynb
@@ -42,38 +45,39 @@ repo/
 │   │   └── sgp_set_tabular_SR # dataset with confidence, from train_trees notebook
 │   └── WSI/              # Whole Slide Image (tumor detection) experiments
 │       ├── train_cnn.ipynb
-│       ├── individual_control_cnn.ipynb
-│       ├── joint_control_cnn.ipynb
+│       ├── individual_control.ipynb
+│       ├── joint_control.ipynb
 │       └── sgp_set_{cnn,cnn_MCD}
 ├── other_ntbks/          # Supplementary analyses
-|   ├── comparison.ipynb
 │   ├── params_impact.ipynb
 │   ├── runtime_study.ipynb
-|   ├── failure_rates_control.ipynb
-│   ├── exec_times_res # notebook results
+|   ├── failure_rate_control.ipynb
+│   ├── known_population.ipynb
+│   ├── completeness.ipynb
+│   ├── eq11_bounds.ipynb
+│   ├── conformal_p_values.ipynb
+│   ├── completeness_records # notebook results
 |   ├── failure_rates # notebook results
-│   └── params_impact_res # notebook results
+│   └── known_population_failures # notebook results
 ├── python_scripts/       # Shared utility modules
 │   ├── mcdropout.py      # Monte Carlo dropout
 │   ├── sgp_utils.py      # SGP utilities
 │   ├── preprocessing.py  # Data loading and preprocessing
 │   ├── plotting.py       # Visualization
-│   └── math_utils.py     # Mathematical helper functions
+│   ├── math_utils.py     # Mathematical helper functions
+│   ├── nb_setup.py       # Imports and paths shared by the notebooks
+│   └── compare_linearization.py # Stratified vs linearized LTT bounds (Supp. E.5)
 └── models_weights/       # Trained weights of the pytorch models used in the experiments/
-    ├── cnn_cifar_binary_MCD_epoch9.pth      
-    ├── cnn_wsi_binary_epoch0.pth      
-    └── resnet18_cifar_binary_epoch19.pth   
+    ├── cnn_cifar_binary_MCD_epoch9.pth
+    └── cnn_wsi_binary_epoch4.pth
 ```
 
 ## Training 
 
 CIFAR (CIFAR-10 binary classification: airplane vs. rest)
-* Models: 
-    - small CNN
-    - ResNet-18 
-* Training notebooks:
+* Model: small CNN
+* Training notebook:
     - experiments/CIFAR/train_cnn.ipynb
-    - experiments/CIFAR/train_resnet.ipynb
 
 WSI (Whole Slide Image tumor classification)
 * Model: small CNN

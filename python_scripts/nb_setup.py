@@ -44,7 +44,7 @@ from torch.utils.data import (
 
 import torchvision
 from torchvision import datasets, transforms, models
-from torchvision.models import VGG16_Weights, ResNet18_Weights, resnet18
+from torchvision.models import VGG16_Weights
 import torchxrayvision as xrv
 
 # --- Utilities ---

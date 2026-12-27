@@ -11,7 +11,7 @@ threshold), the smallest target alpha that can be certified at level delta by:
   4. LIN-WSR     : linearized loss + betting test in the style of
                    Waudby-Smith & Ramdas (2024), with simple predictable bets.
 
-Linearization (Foster & Stine 2008; Xu et al. 2025, Prop. 42; Wang et al. 2026):
+Linearization (Foster & Stine 2008; Xu et al. 2025, Prop. 53 (arXiv v3); Wang et al. 2026):
   for a fixed alpha and P(A) > 0,
       FPR <= alpha  <=>  E[ 1_A * (1{f=1} - alpha) ] <= 0
                     <=>  E[ L_alpha ] <= alpha,  with
